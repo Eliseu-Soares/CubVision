@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   texture_bonus.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sgaspar <marvin@42.fr>                     +#+  +:+       +#+        */
+/*   By: elsoares <elsoares@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/22 19:22:01 by sgaspar           #+#    #+#             */
-/*   Updated: 2026/04/23 12:13:05 by sgaspar          ###   ########.fr       */
+/*   Updated: 2026/11/19 05:54:50 by elsoares         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,8 +60,6 @@ static void	draw_lines(t_cubo *cubo, struct s_point p, int line_h, int x)
 	step = 1.0 * cubo->texture[get_dir(cubo)].size.y / line_h;
 	tex_pos = (p.start - PITCH - S_HEIGHT / 2.0 + line_h / 2.0) * step;
 	y = p.start - 1;
-	draw_ver_line(&cubo->canva, (t_vec2){.x = x, .y = 0}, p.start, \
-create_trgb(1, cubo->maps->ceiling));
 	while (++y < p.end)
 	{
 		tex_y = (int)tex_pos & (cubo->texture[get_dir(cubo)].size.y - 1);
@@ -72,8 +70,86 @@ get_tex_x(cubo), tex_y);
 			color = (color >> 1) & 8355711;
 		ft_mlx_pixel_put(&cubo->canva, x, y, color);
 	}
-	draw_ver_line(&cubo->canva, (t_vec2){.x = x, .y = p.end}, S_HEIGHT, \
-create_trgb(1, cubo->maps->floor));
+}
+
+static int	get_plane_tex(double position, int texture_size)
+{
+	int	tex;
+
+	tex = (int)((position - floor(position)) * texture_size);
+	if (tex < 0)
+		tex = 0;
+	if (tex >= texture_size)
+		tex = texture_size - 1;
+	return (tex);
+}
+
+static void	draw_plane_row(t_cubo *cubo, int y, t_2d_f ray_left,
+	t_2d_f ray_right)
+{
+	double	row_distance;
+	t_2d_f	floor_step;
+	t_2d_f	floor_position;
+	int		x;
+	int		tex_x;
+	int		tex_y;
+	int		color;
+	double	row_offset;
+
+	row_offset = fabs((double)y - (S_HEIGHT / 2.0 + PITCH));
+	if (row_offset < 1.0)
+		row_offset = 1.0;
+	row_distance = (S_HEIGHT / 2.0) / row_offset;
+	floor_step.x = row_distance * (ray_right.x - ray_left.x) / S_WIDTH;
+	floor_step.y = row_distance * (ray_right.y - ray_left.y) / S_WIDTH;
+	floor_position.x = cubo->player.x + row_distance * ray_left.x;
+	floor_position.y = cubo->player.y + row_distance * ray_left.y;
+	x = -1;
+	while (++x < S_WIDTH)
+	{
+		if (y < S_HEIGHT / 2 + PITCH
+			&& cubo->texture[e_CEILING].data.img)
+		{
+			tex_x = get_plane_tex(floor_position.x,
+					cubo->texture[e_CEILING].size.x);
+			tex_y = get_plane_tex(floor_position.y,
+					cubo->texture[e_CEILING].size.y);
+			color = ft_mlx_pixel_get(&cubo->texture[e_CEILING].data,
+					tex_x, tex_y);
+		}
+		else if (y >= S_HEIGHT / 2 + PITCH
+			&& cubo->texture[e_FLOOR].data.img)
+		{
+			tex_x = get_plane_tex(floor_position.x,
+					cubo->texture[e_FLOOR].size.x);
+			tex_y = get_plane_tex(floor_position.y,
+					cubo->texture[e_FLOOR].size.y);
+			color = ft_mlx_pixel_get(&cubo->texture[e_FLOOR].data,
+					tex_x, tex_y);
+		}
+		else if (y < S_HEIGHT / 2 + PITCH)
+			color = create_trgb(1, cubo->maps->ceiling);
+		else
+			color = create_trgb(1, cubo->maps->floor);
+		ft_mlx_pixel_put(&cubo->canva, x, y, color);
+		floor_position.x += floor_step.x;
+		floor_position.y += floor_step.y;
+	}
+}
+
+void	draw_planes(t_cubo *cubo)
+{
+	t_2d_f	ray_left;
+	t_2d_f	ray_right;
+	int		y;
+
+	ray_left.x = cubo->dir.x - cubo->plane.x;
+	ray_left.y = cubo->dir.y - cubo->plane.y;
+	ray_right.x = cubo->dir.x + cubo->plane.x;
+	ray_right.y = cubo->dir.y + cubo->plane.y;
+	y = -1;
+	while (++y < S_HEIGHT)
+		draw_plane_row(cubo, y, ray_left, ray_right);
 }
 
 void	draw_to_canva(t_cubo *cubo, int x)

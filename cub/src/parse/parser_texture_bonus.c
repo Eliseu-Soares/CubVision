@@ -71,5 +71,19 @@ bool	parse_and_load_texture(t_cubo *cub, char **lines, int i)
 			return (print_error_and_free(MORE_TEXTURE, raw_path), false);
 		cub->maps->ea = raw_path;
 	}
+	else if (strncmp_with_spaces(raw_path, "CT"))
+	{
+		raw_path = get_path_texture(raw_path);
+		if (!raw_path || cub->maps->ceiling_texture != NULL)
+			return (print_error_and_free(MORE_TEXTURE, raw_path), false);
+		cub->maps->ceiling_texture = raw_path;
+	}
+	else if (strncmp_with_spaces(raw_path, "FT"))
+	{
+		raw_path = get_path_texture(raw_path);
+		if (!raw_path || cub->maps->floor_texture != NULL)
+			return (print_error_and_free(MORE_TEXTURE, raw_path), false);
+		cub->maps->floor_texture = raw_path;
+	}
 	return (true);
 }

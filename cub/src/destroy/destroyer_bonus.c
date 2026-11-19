@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   destroyer_bonus.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sgaspar <marvin@42.fr>                     +#+  +:+       +#+        */
+/*   By: elsoares <elsoares@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/03/18 18:08:54 by sgaspar           #+#    #+#             */
-/*   Updated: 2026/03/18 18:08:54 by sgaspar          ###   ########.fr       */
+/*   Updated: 2026/11/19 05:49:06 by elsoares         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ static void	clean_texture(t_cubo *cubo)
 	int	i;
 
 	i = 0;
-	while (i < 4)
+	while (i < 6)
 	{
 		if (cubo->texture[i].data.img)
 			mlx_destroy_image(cubo->mlx, cubo->texture[i].data.img);
@@ -35,6 +35,10 @@ static void	clean_config(t_cubo *cubo, int i)
 		free(cubo->maps->so);
 	if (cubo->maps->no)
 		free(cubo->maps->no);
+	if (cubo->maps->ceiling_texture)
+		free(cubo->maps->ceiling_texture);
+	if (cubo->maps->floor_texture)
+		free(cubo->maps->floor_texture);
 	if (cubo->maps->ceiling)
 		free(cubo->maps->ceiling);
 	if (cubo->maps->floor)

@@ -84,6 +84,7 @@ void	raycasting(t_cubo *cubo)
 {
 	int	x;
 
+	draw_planes(cubo);
 	x = -1;
 	while (++x < S_WIDTH)
 	{

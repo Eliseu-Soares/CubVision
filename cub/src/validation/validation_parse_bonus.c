@@ -34,6 +34,20 @@ bool	validate_texture(t_cubo *cubo)
 		return (false);
 	if (!is_empty_file_and_valid_file(cubo->maps->we, 1))
 		return (false);
+	if (cubo->maps->ceiling_texture)
+	{
+		if (!validation_extension(cubo->maps->ceiling_texture, ".xpm"))
+			return (print_error(ERR_FILE_NOT_XPM), false);
+		if (!is_empty_file_and_valid_file(cubo->maps->ceiling_texture, 1))
+			return (false);
+	}
+	if (cubo->maps->floor_texture)
+	{
+		if (!validation_extension(cubo->maps->floor_texture, ".xpm"))
+			return (print_error(ERR_FILE_NOT_XPM), false);
+		if (!is_empty_file_and_valid_file(cubo->maps->floor_texture, 1))
+			return (false);
+	}
 	return (true);
 }
 
@@ -75,6 +89,7 @@ bool	all_configs_loaded(t_cubo *cub)
 int	parse_colors_and_texture(t_cubo *cub, char **lines)
 {
 	int	i;
+	char	*raw_line;
 
 	i = 0;
 	while (lines[i])
@@ -84,8 +99,15 @@ int	parse_colors_and_texture(t_cubo *cub, char **lines)
 			i++;
 			continue ;
 		}
-		if (all_configs_loaded(cub) || is_map_line(lines[i]))
+		if (is_map_line(lines[i]))
 			break ;
+		if (all_configs_loaded(cub))
+		{
+			raw_line = lines[i] + skiping_to_space_diff(lines[i]);
+			if (!strncmp_with_spaces(raw_line, "CT")
+				&& !strncmp_with_spaces(raw_line, "FT"))
+				break ;
+		}
 		if (lines[i])
 		{
 			if (!parse_and_load_texture(cub, lines, i))

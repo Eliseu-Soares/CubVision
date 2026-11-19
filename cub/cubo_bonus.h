@@ -6,7 +6,7 @@
 /*   By: elsoares <elsoares@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/10/06 13:34:30 by sgaspar           #+#    #+#             */
-/*   Updated: 2026/09/18 18:01:17 by elsoares         ###   ########.fr       */
+/*   Updated: 2026/11/19 05:50:04 by elsoares         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,9 @@ enum e_texture
 	e_N,
 	e_S,
 	e_E,
-	e_W
+	e_W,
+	e_CEILING,
+	e_FLOOR
 };
 
 struct s_point
@@ -76,6 +78,8 @@ typedef struct s_map
 	char	*we;
 	char	*ea;
 	char	**grid;
+	char	*ceiling_texture;
+	char	*floor_texture;
 	int		*floor;
 	int		*ceiling;
 	int		rows;
@@ -137,7 +141,7 @@ void	handle_udp_command(t_cubo *cubo, char command);
 typedef struct s_cubo
 {
 	t_data_img	canva;
-	t_text2d	texture[4];
+	t_text2d	texture[6];
 	t_file		*file;
 	t_udp		udp;
 	t_2d_f		player;

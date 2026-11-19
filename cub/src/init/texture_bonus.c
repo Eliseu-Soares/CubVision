@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   texture_bonus.c                                    :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: sgaspar <marvin@42.fr>                     +#+  +:+       +#+        */
+/*   By: elsoares <elsoares@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/04/22 16:59:24 by sgaspar           #+#    #+#             */
-/*   Updated: 2026/04/22 16:59:24 by sgaspar          ###   ########.fr       */
+/*   Updated: 2026/11/19 05:52:50 by elsoares         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,4 +27,8 @@ void	load_texture_data(t_cubo *cubo)
 	load_texture_direction(cubo, cubo->maps->so, e_S);
 	load_texture_direction(cubo, cubo->maps->ea, e_E);
 	load_texture_direction(cubo, cubo->maps->we, e_W);
+	if (cubo->maps->ceiling_texture)
+		load_texture_direction(cubo, cubo->maps->ceiling_texture, e_CEILING);
+	if (cubo->maps->floor_texture)
+		load_texture_direction(cubo, cubo->maps->floor_texture, e_FLOOR);
 }

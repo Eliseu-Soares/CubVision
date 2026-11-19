@@ -20,5 +20,6 @@
 void	raycasting(t_cubo *cubo);
 void	render(t_cubo *cubo);
 int		update_cubo(void *parm);
+void	draw_planes(t_cubo *cubo);
 
 #endif

@@ -35,6 +35,9 @@ WE ./textures_xpm/naturalbricks_hd_middle.xpm
 C 155,100,160
 F 111,111,111
 
+CT ./textures_xpm/naturalbricks_hd_verydark.xpm
+FT ./textures_xpm/naturalbricks_hd_middle.xpm
+
 11111111111111111
 10000000000000001
 10100000100000101
