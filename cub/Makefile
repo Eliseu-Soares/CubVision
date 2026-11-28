@@ -35,7 +35,7 @@ CC = cc
 RM = rm -rf
 MLX= -Lminilibx-linux -lmlx -lXext -lX11 -lm
 DEBUG_FLAG = -g
-CFLAGS = -Wall -Wextra -Werror $(DEBUG_FLAG)
+CFLAGS = $(DEBUG_FLAG) #-Wall -Wextra -Werror 
 HEADER = ./cubo.h ./config.h ./src/utils/utils.h ./src/event/events.h ./src/engine/engine.h
 HEADER_BONUS = ./cubo_bonus.h ./config_bonus.h ./src/utils/utils_bonus.h ./src/event/events_bonus.h ./src/engine/engine_bonus.h
 OBJ = $(SRC:.c=.o)

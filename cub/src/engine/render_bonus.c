@@ -53,5 +53,4 @@ int	update_cubo(void *parm)
 void	render(t_cubo *cubo)
 {
 	raycasting(cubo);
-	draw_minimap(cubo);
 }

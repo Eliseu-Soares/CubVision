@@ -84,8 +84,41 @@ static int	get_plane_tex(double position, int texture_size)
 	return (tex);
 }
 
+static int	get_sky_tex_x(t_cubo *cubo, int x)
+{
+	double	camera_x;
+	double	ray_x;
+	double	ray_y;
+	double	angle;
+
+	camera_x = 2 * x / (double)S_WIDTH - 1;
+	ray_x = cubo->dir.x + cubo->plane.x * camera_x;
+	ray_y = cubo->dir.y + cubo->plane.y * camera_x;
+	angle = atan2(ray_y, ray_x) + 3.14159265358979323846;
+	return ((int)(angle / (2.0 * 3.14159265358979323846)
+			* cubo->texture[e_CEILING].size.x)
+		% cubo->texture[e_CEILING].size.x);
+}
+
+static int	get_sky_tex_y(t_cubo *cubo, int y)
+{
+	double	focal_length;
+	double	elevation;
+	int		tex_y;
+
+	focal_length = S_WIDTH / (2.0 * hypot(cubo->plane.x, cubo->plane.y));
+	elevation = atan((S_HEIGHT / 2.0 + PITCH - y) / focal_length);
+	tex_y = (int)((0.5 - elevation / 3.14159265358979323846)
+			* cubo->texture[e_CEILING].size.y);
+	if (tex_y < 0)
+		tex_y = 0;
+	if (tex_y >= cubo->texture[e_CEILING].size.y)
+		tex_y = cubo->texture[e_CEILING].size.y - 1;
+	return (tex_y);
+}
+
 static void	draw_plane_row(t_cubo *cubo, int y, t_2d_f ray_left,
-	t_2d_f ray_right)
+	t_2d_f ray_right, int *sky_tex_x)
 {
 	double	row_distance;
 	t_2d_f	floor_step;
@@ -95,6 +128,7 @@ static void	draw_plane_row(t_cubo *cubo, int y, t_2d_f ray_left,
 	int		tex_y;
 	int		color;
 	double	row_offset;
+	int		sky_tex_y;
 
 	row_offset = fabs((double)y - (S_HEIGHT / 2.0 + PITCH));
 	if (row_offset < 1.0)
@@ -104,16 +138,17 @@ static void	draw_plane_row(t_cubo *cubo, int y, t_2d_f ray_left,
 	floor_step.y = row_distance * (ray_right.y - ray_left.y) / S_WIDTH;
 	floor_position.x = cubo->player.x + row_distance * ray_left.x;
 	floor_position.y = cubo->player.y + row_distance * ray_left.y;
+	sky_tex_y = 0;
+	if (y < S_HEIGHT / 2 + PITCH && cubo->texture[e_CEILING].data.img)
+		sky_tex_y = get_sky_tex_y(cubo, y);
 	x = -1;
 	while (++x < S_WIDTH)
 	{
 		if (y < S_HEIGHT / 2 + PITCH
 			&& cubo->texture[e_CEILING].data.img)
 		{
-			tex_x = get_plane_tex(floor_position.x,
-					cubo->texture[e_CEILING].size.x);
-			tex_y = get_plane_tex(floor_position.y,
-					cubo->texture[e_CEILING].size.y);
+			tex_x = sky_tex_x[x];
+			tex_y = sky_tex_y;
 			color = ft_mlx_pixel_get(&cubo->texture[e_CEILING].data,
 					tex_x, tex_y);
 		}
@@ -141,15 +176,23 @@ void	draw_planes(t_cubo *cubo)
 {
 	t_2d_f	ray_left;
 	t_2d_f	ray_right;
+	int		sky_tex_x[S_WIDTH];
+	int		x;
 	int		y;
 
 	ray_left.x = cubo->dir.x - cubo->plane.x;
 	ray_left.y = cubo->dir.y - cubo->plane.y;
 	ray_right.x = cubo->dir.x + cubo->plane.x;
 	ray_right.y = cubo->dir.y + cubo->plane.y;
+	if (cubo->texture[e_CEILING].data.img)
+	{
+		x = -1;
+		while (++x < S_WIDTH)
+			sky_tex_x[x] = get_sky_tex_x(cubo, x);
+	}
 	y = -1;
 	while (++y < S_HEIGHT)
-		draw_plane_row(cubo, y, ray_left, ray_right);
+		draw_plane_row(cubo, y, ray_left, ray_right, sky_tex_x);
 }
 
 void	draw_to_canva(t_cubo *cubo, int x)
