@@ -5,7 +5,34 @@ from hand_features import HandFeatures
 from smoothing import ExponentialSmoother
 from state_machine import MovementStateMachine
 from udp.udp_sender import UDPsender
+HAND_CONNECTIONS = [
+    (0, 1),
+    (1, 2),
+    (2, 3),
+    (3, 4),
 
+    (0, 5),
+    (5, 6),
+    (6, 7),
+    (7, 8),
+
+    (5, 9),
+    (9, 10),
+    (10, 11),
+    (11, 12),
+
+    (9, 13),
+    (13, 14),
+    (14, 15),
+    (15, 16),
+
+    (13, 17),
+    (17, 18),
+    (18, 19),
+    (19, 20),
+
+    (0, 17),
+]
 
 # -----------------------------
 # Configuration
@@ -20,6 +47,16 @@ DEAD_ZONE_MAX = 0.60
 
 STATE_REQUIRED_FRAMES = 5
 
+STATE_TO_COMMAND = {
+    "FORWARD": "F",
+    "BACKWARD": "B",
+    "LEFT": "L",
+    "RIGHT": "R",
+    "STOP": "S",
+}
+
+send_to_server = UDPsender(5000, "127.0.0.1")
+previous_state = None
 
 # -----------------------------
 # Initialization
@@ -54,7 +91,7 @@ def detect_command(x, y):
     """
     Convert hand position into a movement command.
     """
-    send_to_server = UDPsender(5000, "127.0.0.1")
+
     # Center = STOP
     if DEAD_ZONE_MIN <= x <= DEAD_ZONE_MAX and \
        DEAD_ZONE_MIN <= y <= DEAD_ZONE_MAX:
@@ -62,20 +99,16 @@ def detect_command(x, y):
 
     # Horizontal movement
     if x < DEAD_ZONE_MIN:
-        send_to_server.send("LEFT")
         return "LEFT"
 
     if x > DEAD_ZONE_MAX:
-        send_to_server.send("RIGHT")
         return "RIGHT"
 
     # Vertical movement
     if y < DEAD_ZONE_MIN:
-        send_to_server.send("FORWARD")
         return "FORWARD"
 
     if y > DEAD_ZONE_MAX:
-        send_to_server.send("BACKWARD")
         return "BACKWARD"
 
     return "STOP"
@@ -92,7 +125,8 @@ while True:
     if not ret:
         print("Could not read frame")
         break
-
+    frame = cv2.flip(frame, 1) #Image Invert
+    
     result = tracker.detect(frame)
 
     command = "STOP"
@@ -125,16 +159,30 @@ while True:
         # Draw index fingertip
         h, w, _ = frame.shape
 
-        px = int(smooth_x * w)
-        py = int(smooth_y * h)
+        points = []
+        for landmark in landmarks:
+            px = int(landmark.x * w)
+            py = int(landmark.y * h)
 
-        cv2.circle(
+            points.append((px, py))
+
+            cv2.circle(
             frame,
             (px, py),
-            10,
+            5,
             (0, 255, 0),
             -1
-        )
+          )
+        # Draw hand connections
+        for start, end in HAND_CONNECTIONS:
+            cv2.line(
+                frame,
+                points[start],
+                points[end],
+                (255, 0, 0),
+                2
+            )
+
 
         # Display coordinates
         cv2.putText(
@@ -164,6 +212,13 @@ while True:
         y_smoother.reset()
 
         state = state_machine.update("STOP")
+    #Send only if change
+    if previous_state != state.value:
+
+        send_to_server.send(STATE_TO_COMMAND[state.value])
+
+        previous_state = state.value
+
 
     # Display state
     cv2.putText(

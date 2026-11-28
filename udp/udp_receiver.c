@@ -79,7 +79,7 @@ int main(void)
          * Adicionar '\0' para tratar o buffer como string.
          */
         buffer[bytes_received] = '\0';
-
+        
         printf("Received: %s\n", buffer);
     }
 
