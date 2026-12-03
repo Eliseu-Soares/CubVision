@@ -21,6 +21,8 @@ void	raycasting(t_cubo *cubo);
 void	render(t_cubo *cubo);
 int		update_cubo(void *parm);
 void	draw_planes(t_cubo *cubo);
+double	get_fog_brightness(double distance);
+int		apply_fog(int color, double brightness);
 int		init_enemy(t_cubo *cubo);
 void	update_enemy(t_cubo *cubo);
 void	draw_enemy(t_cubo *cubo);

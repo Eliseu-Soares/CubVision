@@ -49,7 +49,7 @@ static int	get_tex_x(t_cubo *cubo)
 	return (tex_x);
 }
 
-static double	get_fog_brightness(double distance)
+double	get_fog_brightness(double distance)
 {
 	double	t;
 	double	fog;
@@ -69,7 +69,7 @@ static double	get_fog_brightness(double distance)
 	return (brightness);
 }
 
-static int	apply_fog(int color, double brightness)
+int	apply_fog(int color, double brightness)
 {
 	int	red;
 	int	green;
@@ -164,11 +164,15 @@ static void	draw_plane_row(t_cubo *cubo, int y, t_2d_f ray_left,
 	int		color;
 	double	row_offset;
 	int		sky_tex_y;
+	double	brightness;
 
 	row_offset = fabs((double)y - (S_HEIGHT / 2.0 + PITCH));
 	if (row_offset < 1.0)
 		row_offset = 1.0;
 	row_distance = (S_HEIGHT / 2.0) / row_offset;
+	brightness = 1.0;
+	if (y >= S_HEIGHT / 2 + PITCH)
+		brightness = get_fog_brightness(row_distance);
 	floor_step.x = row_distance * (ray_right.x - ray_left.x) / S_WIDTH;
 	floor_step.y = row_distance * (ray_right.y - ray_left.y) / S_WIDTH;
 	floor_position.x = cubo->player.x + row_distance * ray_left.x;
@@ -201,6 +205,8 @@ static void	draw_plane_row(t_cubo *cubo, int y, t_2d_f ray_left,
 			color = create_trgb(1, cubo->maps->ceiling);
 		else
 			color = create_trgb(1, cubo->maps->floor);
+		if (y >= S_HEIGHT / 2 + PITCH)
+			color = apply_fog(color, brightness);
 		ft_mlx_pixel_put(&cubo->canva, x, y, color);
 		floor_position.x += floor_step.x;
 		floor_position.y += floor_step.y;

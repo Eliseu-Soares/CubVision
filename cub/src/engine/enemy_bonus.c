@@ -21,6 +21,7 @@ typedef struct s_enemy_projection
 	int		end_y;
 	int		width;
 	int		height;
+	double	brightness;
 }	t_enemy_projection;
 
 typedef struct s_enemy_column
@@ -151,6 +152,7 @@ static bool	project_enemy(t_cubo *cubo, t_enemy_projection *projection)
 	if (transform.y <= 0.1)
 		return (false);
 	projection->depth = transform.y;
+	projection->brightness = get_fog_brightness(projection->depth);
 	if (!set_enemy_size(cubo, projection))
 		return (false);
 	screen_x = S_WIDTH / 2.0 * (1.0 + transform.x / transform.y);
@@ -180,7 +182,10 @@ static void	draw_enemy_column(t_cubo *cubo, t_enemy_projection *projection,
 			/ projection->height;
 		color = ft_mlx_pixel_get(&frame->data, column->texture_x, texture_y);
 		if ((unsigned int)color != 0xFF000000U)
+		{
+			color = apply_fog(color, projection->brightness);
 			ft_mlx_pixel_put(&cubo->canva, column->screen_x, y, color);
+		}
 		y++;
 	}
 }
