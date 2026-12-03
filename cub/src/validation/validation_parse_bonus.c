@@ -137,7 +137,7 @@ bool	flood_fill(t_cubo *cub, char **map, int x, int y)
 		return (true);
 	if (map[y][x] == '1' || map[y][x] == 'v' || map[y][x] == 'X')
 		return (true);
-	if (ft_strchr("0NSWE", map[y][x]))
+	if (ft_strchr("0NSWEM", map[y][x]))
 	{
 		map[y][x] = 'X';
 		return (false);

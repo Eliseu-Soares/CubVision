@@ -23,6 +23,13 @@ static void	clean_texture(t_cubo *cubo)
 			mlx_destroy_image(cubo->mlx, cubo->texture[i].data.img);
 		i++;
 	}
+	i = 0;
+	while (i < ENEMY_FRAME_COUNT)
+	{
+		if (cubo->enemy.frames[i].data.img)
+			mlx_destroy_image(cubo->mlx, cubo->enemy.frames[i].data.img);
+		i++;
+	}
 }
 
 static void	clean_config(t_cubo *cubo, int i)

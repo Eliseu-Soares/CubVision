@@ -94,8 +94,10 @@ void	raycasting(t_cubo *cubo)
 			cubo->perp_wall_dist = (cubo->side_dist.x - cubo->delta_dist.x);
 		else
 			cubo->perp_wall_dist = (cubo->side_dist.y - cubo->delta_dist.y);
+		cubo->zbuffer[x] = cubo->perp_wall_dist;
 		draw_to_canva(cubo, x);
 	}
+	draw_enemy(cubo);
 	draw_minimap(cubo);
 	mlx_put_image_to_window(cubo->mlx, cubo->win, cubo->canva.img, 0, 0);
 }

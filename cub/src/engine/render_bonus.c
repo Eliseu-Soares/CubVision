@@ -46,6 +46,7 @@ int	update_cubo(void *parm)
 		move_front_back(cubo, 1);
 	if (cubo->move_direction == -1)
 		move_front_back(cubo, -1);
+	update_enemy(cubo);
 	render(cubo);
 	return (0);
 }

@@ -23,6 +23,7 @@ SRC_BONUS = ./main_bonus.c \
 	./src/event/key_bonus.c \
 	./src/engine/raycasting_bonus.c \
 	./src/engine/render_bonus.c \
+	./src/engine/enemy_bonus.c \
 	./src/engine/minimap_bonus.c \
 	./src/destroy/destroyer_bonus.c \
 	./src/init/init_cubo_bonus.c \

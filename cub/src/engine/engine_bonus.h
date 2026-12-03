@@ -21,5 +21,8 @@ void	raycasting(t_cubo *cubo);
 void	render(t_cubo *cubo);
 int		update_cubo(void *parm);
 void	draw_planes(t_cubo *cubo);
+int		init_enemy(t_cubo *cubo);
+void	update_enemy(t_cubo *cubo);
+void	draw_enemy(t_cubo *cubo);
 
 #endif

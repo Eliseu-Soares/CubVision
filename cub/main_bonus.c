@@ -74,9 +74,15 @@ int	main(int argc, char **argv)
 		
 	update_direcao(&cubo, 0);
 	load_texture_data(&cubo);
+	if (init_enemy(&cubo))
+	{
+		destroy(&cubo);
+		udp_close(&cubo.udp);
+		return (1);
+	}
 	mlx_hook(cubo.win, 17, 1L << 0, close_windows, &cubo);
-//  mlx_hook(cubo.win, 2, 1L << 0, key_event, &cubo);
-//	mlx_hook(cubo.win, ON_MOUSEMOVE, 1L << 6, mouse_event, &cubo);
+    mlx_hook(cubo.win, 2, 1L << 0, key_event, &cubo); //Keyboard event
+	mlx_hook(cubo.win, ON_MOUSEMOVE, 1L << 6, mouse_event, &cubo); //Mouse moviment event
 	mlx_loop_hook(cubo.mlx, update_cubo, &cubo);
 	mlx_loop(cubo.mlx);
 	destroy(&cubo);

@@ -19,6 +19,11 @@
 # define ROT_SPEED 2.0
 # define MOVE_SPEED 0.18
 # define PITCH 100
+# define ENEMY_FRAME_COUNT 7
+# define ENEMY_FRAME_TIME 0.12
+# define FOG_START 2.0
+# define FOG_END 14.0
+# define FOG_STRENGTH 0.98
 
 enum	e_key_code
 {

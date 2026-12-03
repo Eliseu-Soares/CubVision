@@ -47,6 +47,7 @@ texture were found\n"
 # define NO_PLAYER "Error\nPlayer not found in map\n"
 # define MORE_TEXTURE "Error\nMore than four textures found\n"
 # define MORE_COLOR "Error\nMore than two colors found\n"
+# define MULTIPLE_ENEMIES "Error\nMore than one enemy marker found\n"
 # define INVALID_MAP "Error\nInvalid map\n"
 
 enum e_texture
@@ -114,6 +115,15 @@ typedef struct s_texture
 	t_vec2		size;
 }	t_text2d;
 
+typedef struct s_enemy
+{
+	t_text2d	frames[ENEMY_FRAME_COUNT];
+	t_2d_f		position;
+	double		animation_time;
+	int			current_frame;
+	bool		active;
+}	t_enemy;
+
 
 
 # include <sys/socket.h>
@@ -155,10 +165,12 @@ typedef struct s_cubo
 	void		*win;
 	double		camerax;
 	double		perp_wall_dist;
+	double		zbuffer[S_WIDTH];
 	double		time;
 	double		old_time;
 	double		frame_time;
 	double		speed_rotate;
+	t_enemy		enemy;
 	t_vec2		map;
 	t_vec2		step;
 	int			side_rotate;

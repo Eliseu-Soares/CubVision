@@ -13,9 +13,49 @@
 
 extern struct s_col_name mlx_col_name[];
 
+typedef struct s_xpm_hash_entry
+{
+	unsigned int	key;
+	int				color;
+	int				used;
+}	t_xpm_hash_entry;
 
-#define	RETURN	{ if (colors) free(colors); if (tab) free(tab); \
+static size_t	xpm_hash_index(unsigned int key, size_t capacity)
+{
+	return ((key * 2654435761U) & (capacity - 1));
+}
+
+static void	xpm_hash_insert(t_xpm_hash_entry *table, size_t capacity,
+	unsigned int key, int color)
+{
+	size_t	index;
+
+	index = xpm_hash_index(key, capacity);
+	while (table[index].used)
+		index = (index + 1) & (capacity - 1);
+	table[index].key = key;
+	table[index].color = color;
+	table[index].used = 1;
+}
+
+static int	xpm_hash_lookup(t_xpm_hash_entry *table, size_t capacity,
+	unsigned int key)
+{
+	size_t	index;
+
+	index = xpm_hash_index(key, capacity);
+	while (table[index].used)
+	{
+		if (table[index].key == key)
+			return (table[index].color);
+		index = (index + 1) & (capacity - 1);
+	}
+	return (0);
+}
+
+#define	RETURN	{ if (tab) free(tab); \
 		tab = (void *)0; if (colors_direct) free(colors_direct); \
+		if (colors_hash) free(colors_hash); \
 		if (img) {XDestroyImage(img->image); \
 				XFreePixmap(xvar->display,img->pix);free(img);} \
 		return ((void *)0);}
@@ -149,16 +189,18 @@ void	*mlx_int_parse_xpm(t_xvar *xvar,void *info,int info_size,char *(*f)())
 		int		i;
 		int		j;
 		t_img	*img;
-		t_xpm_col	*colors;
+		t_xpm_hash_entry	*colors_hash;
 		int		*colors_direct;
+		size_t	hash_size;
 		int		width;
 		int		height;
 		XImage	*clip_img;
 		XGCValues	xgcv;
 		Pixmap	clip_pix;
 
-		colors = 0;
+		colors_hash = 0;
 		colors_direct = 0;
+		hash_size = 0;
 		img = 0;
 		tab = 0;
 		pos = 0;
@@ -178,8 +220,13 @@ void	*mlx_int_parse_xpm(t_xvar *xvar,void *info,int info_size,char *(*f)())
 						RETURN;
 		}
 		else
-				if (!(colors = malloc(nc*sizeof(*colors))))
+		{
+				hash_size = 1;
+				while (hash_size < (size_t)nc * 2)
+						hash_size <<= 1;
+				if (!(colors_hash = calloc(hash_size, sizeof(*colors_hash))))
 						RETURN;
+		}
 
 		clip_data = 0;
 
@@ -210,10 +257,8 @@ void	*mlx_int_parse_xpm(t_xvar *xvar,void *info,int info_size,char *(*f)())
 						colors_direct[mlx_int_get_col_name(line,cpp)] = rgb_col;
 								// rgb_col>=0?mlx_get_color_value(xvar, rgb_col):rgb_col;
 				else
-				{
-						colors[i].name = mlx_int_get_col_name(line,cpp);
-						colors[i].col = rgb_col; //rgb_col>=0?mlx_get_color_value(xvar,rgb_col):rgb_col;
-				}
+						xpm_hash_insert(colors_hash, hash_size,
+								(unsigned int)mlx_int_get_col_name(line,cpp), rgb_col);
 				free(tab);
 				tab = (void *)0;
 		}
@@ -237,15 +282,8 @@ void	*mlx_int_parse_xpm(t_xvar *xvar,void *info,int info_size,char *(*f)())
 						if (method)
 								col = colors_direct[col_name];
 						else
-						{
-								j = nc;
-								while (j--)
-										if (colors[j].name==col_name)
-										{
-												col = colors[j].col;
-												j = 0;
-										}
-						}
+								col = xpm_hash_lookup(colors_hash, hash_size,
+										(unsigned int)col_name);
 						/*
 						if (col==-1)
 								XPutPixel(clip_img, x, height-1-i, 0);
@@ -279,10 +317,10 @@ void	*mlx_int_parse_xpm(t_xvar *xvar,void *info,int info_size,char *(*f)())
 				XDestroyImage(clip_img);
 		}
 		*/
-		if (colors)
-				free(colors);
 		if (colors_direct)
 				free(colors_direct);
+		if (colors_hash)
+				free(colors_hash);
 		return (img);
 }
 

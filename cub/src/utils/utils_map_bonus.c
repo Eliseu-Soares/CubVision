@@ -57,31 +57,44 @@ char	**fill_new_map(char **lines, int j)
 	return (map);
 }
 
-bool	check_char_invalid_in_map(char **map)
+static bool	count_map_markers(char **map, int *players, int *enemies)
 {
 	int	x;
 	int	y;
-	int	count;
 
-	count = 0;
 	y = 0;
 	while (map[y])
 	{
 		x = 0;
 		while (map[y][x])
 		{
-			if (!ft_strchr("10NSWE", map[y][x]) && !ft_isspace(map[y][x]))
+			if (!ft_strchr("10NSWEM", map[y][x]) && !ft_isspace(map[y][x]))
 				return (print_error(INVALID_CHARACTER), true);
-			if (map[y][x] == 'N' || map[y][x] == 'S' || map[y][x] == 'W'
-				|| map[y][x] == 'E')
-				count++;
+			if (ft_strchr("NSWE", map[y][x]))
+				(*players)++;
+			if (map[y][x] == 'M')
+				(*enemies)++;
 			x++;
 		}
 		y++;
 	}
-	if (count > 1)
+	return (false);
+}
+
+bool	check_char_invalid_in_map(char **map)
+{
+	int	players;
+	int	enemies;
+
+	players = 0;
+	enemies = 0;
+	if (count_map_markers(map, &players, &enemies))
+		return (true);
+	if (enemies > 1)
+		return (print_error(MULTIPLE_ENEMIES), true);
+	if (players > 1)
 		return (print_error(MULTIPLE_PLAYER), true);
-	if (count == 0)
+	if (players == 0)
 		return (print_error(NO_PLAYER), true);
 	return (false);
 }
@@ -126,7 +139,7 @@ bool	flood_fill_space(int height, char **map, int x, int y)
 		return (true);
 	if (map[y][x] == '1' || map[y][x] == 'v')
 		return (true);
-	if (ft_strchr("0NSWE", map[y][x]))
+	if (ft_strchr("0NSWEM", map[y][x]))
 	{
 		map[y][x] = 'X';
 		return (false);

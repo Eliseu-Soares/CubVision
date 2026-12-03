@@ -49,14 +49,48 @@ static int	get_tex_x(t_cubo *cubo)
 	return (tex_x);
 }
 
+static double	get_fog_brightness(double distance)
+{
+	double	t;
+	double	fog;
+	double	brightness;
+
+	if (distance <= FOG_START)
+		return (1.0);
+	t = (distance - FOG_START) / (FOG_END - FOG_START);
+	if (t > 1.0)
+		t = 1.0;
+	fog = t * t * (3.0 - 2.0 * t);
+	brightness = 1.0 - FOG_STRENGTH * fog;
+	if (brightness < 0.0)
+		brightness = 0.0;
+	if (brightness > 1.0)
+		brightness = 1.0;
+	return (brightness);
+}
+
+static int	apply_fog(int color, double brightness)
+{
+	int	red;
+	int	green;
+	int	blue;
+
+	red = ((color >> 16) & 0xFF) * brightness;
+	green = ((color >> 8) & 0xFF) * brightness;
+	blue = (color & 0xFF) * brightness;
+	return ((red << 16) | (green << 8) | blue);
+}
+
 static void	draw_lines(t_cubo *cubo, struct s_point p, int line_h, int x)
 {
 	double	step;
 	double	tex_pos;
+	double	brightness;
 	int		color;
 	int		y;
 	int		tex_y;
 
+	brightness = get_fog_brightness(cubo->perp_wall_dist);
 	step = 1.0 * cubo->texture[get_dir(cubo)].size.y / line_h;
 	tex_pos = (p.start - PITCH - S_HEIGHT / 2.0 + line_h / 2.0) * step;
 	y = p.start - 1;
@@ -68,6 +102,7 @@ static void	draw_lines(t_cubo *cubo, struct s_point p, int line_h, int x)
 get_tex_x(cubo), tex_y);
 		if (cubo->side == 1)
 			color = (color >> 1) & 8355711;
+		color = apply_fog(color, brightness);
 		ft_mlx_pixel_put(&cubo->canva, x, y, color);
 	}
 }
